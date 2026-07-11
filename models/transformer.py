@@ -1,7 +1,10 @@
 import torch.nn as nn
+from torch import Tensor
+
 from models.attention import MultiHeadAttention
 from models.mlp import MLP
 from models.config import Normalization_Type
+from inference.kv_cache import KVCache
 
 
 class TransformerBlock(nn.Module):
@@ -20,17 +23,36 @@ class TransformerBlock(nn.Module):
             self.ln2 = nn.LayerNorm(config.embed_dim)
             self.use_batchnorm = False
 
-    def forward(self, x, attn_mask=None):
+    def forward(
+        self,
+        x: Tensor,
+        attn_mask: Tensor | None = None,
+        kv_cache: KVCache | None = None,
+        layer_idx: int | None = None,
+    ) -> Tensor:
+        """
+        Parameters
+        ----------
+        x         : (B, T_q, E)
+        attn_mask : (1, 1, T_q, T_kv) causal mask
+        kv_cache  : KVCache instance for this PP stage (inference only)
+        layer_idx : position of this block in the PP stage's local layer list
+        """
         residual = x
+
+        # Pre-norm
         if self.use_batchnorm:
             x = x.transpose(1, 2)
             x = self.ln1(x).transpose(1, 2)
         else:
             x = self.ln1(x)
 
-        x = residual + self.attn(x, attn_mask=attn_mask)
+        # Self-attention (with optional KV caching)
+        x = residual + self.attn(x, attn_mask=attn_mask,
+                                 kv_cache=kv_cache, layer_idx=layer_idx)
         residual = x
 
+        # Pre-norm for MLP
         if self.use_batchnorm:
             x = x.transpose(1, 2)
             x = self.ln2(x).transpose(1, 2)

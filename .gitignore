@@ -3,6 +3,7 @@
 /utils/__pycache__
 /datasets/__pycache__
 /trainer/__pycache__
+/inference/__pycache__
 
 /checkpoints
 /__pycache__
@@ -15,3 +16,4 @@ test_trainer.py
 test_socket_backend.py
 custom_tokenizer.json
 input.txt
+/logs/training_log_rank0.csv
