@@ -13,3 +13,5 @@ shakespeare.txt
 test.py
 test_trainer.py
 test_socket_backend.py
+custom_tokenizer.json
+input.txt

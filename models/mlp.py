@@ -14,10 +14,10 @@ class MLP(nn.Module):
             act = nn.GELU()
 
         self.mlp = nn.Sequential(
-            nn.Linear(config.hidden_size, config.intermediate_size),
+            nn.Linear(config.embed_dim, config.ffn_dim),
             act,
             nn.Dropout(config.dropout),
-            nn.Linear(config.intermediate_size, config.hidden_size),
+            nn.Linear(config.ffn_dim, config.embed_dim),
             nn.Dropout(config.dropout),
         )
 

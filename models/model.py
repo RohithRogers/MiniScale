@@ -18,20 +18,20 @@ class Decoder(nn.Module):
 
         if pp_stage is None or pp_stage == 0:
             # Token Embeddings
-            self.tok_emb = nn.Embedding(config.vocab_size, config.hidden_size)
+            self.tok_emb = nn.Embedding(config.vocab_size, config.embed_dim)
 
             # Positional Embeddings
             if config.position_encoding == Positional_Encoding.LEARNED:
-                self.pos_emb = nn.Parameter(torch.zeros(1, config.max_position_embeddings, config.hidden_size))
+                self.pos_emb = nn.Parameter(torch.zeros(1, config.context_window, config.embed_dim))
             elif config.position_encoding == Positional_Encoding.SINUSOIDAL:
-                position = torch.arange(0, config.max_position_embeddings).unsqueeze(1)
-                div_term = torch.exp(torch.arange(0, config.hidden_size, 2) * (-torch.log(torch.tensor(10000.0)) / config.hidden_size))
-                pos_emb = torch.zeros(config.max_position_embeddings, config.hidden_size)
+                position = torch.arange(0, config.context_window).unsqueeze(1)
+                div_term = torch.exp(torch.arange(0, config.embed_dim, 2) * (-torch.log(torch.tensor(10000.0)) / config.embed_dim))
+                pos_emb = torch.zeros(config.context_window, config.embed_dim)
                 pos_emb[:, 0::2] = torch.sin(position * div_term)
                 pos_emb[:, 1::2] = torch.cos(position * div_term)
                 self.pos_emb = nn.Parameter(pos_emb.unsqueeze(0), requires_grad=False)
             elif config.position_encoding == "RoPE":
-                self.pos_emb = nn.Parameter(torch.zeros(1, config.max_position_embeddings, config.hidden_size))
+                self.pos_emb = nn.Parameter(torch.zeros(1, config.context_window, config.embed_dim))
 
         self.drop = nn.Dropout(config.dropout)
         
@@ -53,8 +53,8 @@ class Decoder(nn.Module):
             self.blocks = nn.ModuleList([TransformerBlock(config) for _ in range(num_layers)])
 
         if pp_stage is None or pp_stage == (pp_size - 1):
-            self.ln_f = nn.LayerNorm(config.hidden_size)
-            self.head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+            self.ln_f = nn.LayerNorm(config.embed_dim)
+            self.head = nn.Linear(config.embed_dim, config.vocab_size, bias=False)
 
         self._init_weights()
 
@@ -74,8 +74,8 @@ class Decoder(nn.Module):
         if self.tok_emb is not None:
             # We are stage 0 (expecting token indices)
             batch_size, seq_len = x.size()
-            if seq_len > self.config.max_position_embeddings:
-                raise ValueError("Input sequence length exceeds max_position_embeddings")
+            if seq_len > self.config.context_window:
+                raise ValueError("Input sequence length exceeds context_window")
 
             token_embeddings = self.tok_emb(x)
             position_embeddings = self.pos_emb[:, :seq_len, :]

@@ -45,11 +45,11 @@ class ModelConfig:
     architecture parameters in one place.
     """
     vocab_size: int
-    hidden_size: int
+    embed_dim: int
     num_heads: int
     num_layers: int
-    intermediate_size: int
-    max_position_embeddings: int = 512
+    ffn_dim: int
+    context_window: int = 512
     position_encoding: Positional_Encoding = Positional_Encoding.LEARNED
     attention_type: Attention_Type = Attention_Type.SELF_ATTENTION
     norm_type: Normalization_Type = Normalization_Type.LAYER_NORM
@@ -57,13 +57,13 @@ class ModelConfig:
     dropout: float = 0.1
 
     def __post_init__(self):
-        if self.hidden_size % self.num_heads != 0:
-            raise ValueError("hidden_size must be divisible by num_heads")
+        if self.embed_dim % self.num_heads != 0:
+            raise ValueError("embed_dim must be divisible by num_heads")
         if not (0.0 <= self.dropout <= 1.0):
             raise ValueError("dropout must be between 0.0 and 1.0")
 
     @property
     def get_intermediate_size(self) -> int:
-        return self.intermediate_size
+        return self.ffn_dim
     
 

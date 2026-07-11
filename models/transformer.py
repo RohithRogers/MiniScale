@@ -12,12 +12,12 @@ class TransformerBlock(nn.Module):
         self.mlp = MLP(config)
 
         if config.norm_type == Normalization_Type.BATCH_NORM:
-            self.ln1 = nn.BatchNorm1d(config.hidden_size)
-            self.ln2 = nn.BatchNorm1d(config.hidden_size)
+            self.ln1 = nn.BatchNorm1d(config.embed_dim)
+            self.ln2 = nn.BatchNorm1d(config.embed_dim)
             self.use_batchnorm = True
         else:
-            self.ln1 = nn.LayerNorm(config.hidden_size)
-            self.ln2 = nn.LayerNorm(config.hidden_size)
+            self.ln1 = nn.LayerNorm(config.embed_dim)
+            self.ln2 = nn.LayerNorm(config.embed_dim)
             self.use_batchnorm = False
 
     def forward(self, x, attn_mask=None):
